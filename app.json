@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Momentum",
+    "slug": "momentum-personal-tracker",
+    "version": "1.0.0",
+    "scheme": "momentum",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.momentum.personaltracker",
+      "versionCode": 1,
+      "allowBackup": false,
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#123E30"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-notifications",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#123E30",
+          "image": "./assets/foreground.png",
+          "imageWidth": 100
+        }
+      ],
+      "./plugins/withOfflineRelease"
+    ],
+    "updates": {
+      "enabled": false
+    }
+  }
+}
