@@ -2,7 +2,7 @@
 
 **Build consistency. Track growth.**
 
-Momentum is an offline Android habit, practice-time and deadline tracker. It opens on Today with an empty personal database. Tap a habit to check it and tap again to undo. The four bottom tabs are Today, History, Skills and Settings.
+Momentum is an offline Android habit, practice-time and deadline tracker. It opens on Today with an empty personal database. Tap a habit to check it and tap again to undo. The bottom tabs are Today, History, Skills, Time, Letters and Settings.
 
 ## Daily use
 
@@ -10,6 +10,8 @@ Momentum is an offline Android habit, practice-time and deadline tracker. It ope
 - **Deadline radar** accepts a duration in 24-hour days, a local calendar date or a local date and time. Calendar-only targets use the end of the selected day. Duration targets keep their original timestamp when renamed. Tap a deadline to edit, complete or delete it. Overdue items remain visible.
 - **History** shows monthly or yearly totals, individual performance, all-time streaks and a selectable calendar. Tap a scheduled habit under the calendar to correct the selected day. Corrections immediately feed the same analytics used for PDF and CSV exports.
 - **Skills** tracks time invested against a target in minutes. Log a preset duration or enter hours and minutes. Details shows daily sessions, notes, milestones, calendar-week and calendar-month totals. The estimate divides remaining minutes by practice minutes per calendar day over the last 28 days, including zero days. It appears after at least three distinct practice dates in that window. Reaching a target preserves every session and permits further logging.
+- **Time** records activity start and stop times, even when the app is closed. The calendar shows totals by day and preserves the recorded activity names.
+- **Letters** saves read-only letters with up to three photos. Choose a future date and whether the letter is visible immediately. Deletion unlocks on that date. Set the optional tab password on your device. Changing or removing it requires the current password. The tab lock applies inside Momentum. Exported JSON backups include readable letter text and photos.
 - **Settings** controls the theme, local reminder, manual backups, restoration, CSV export and archived items. Android may delay reminder delivery under battery-saving policies.
 
 ## Technology and project layout
@@ -19,7 +21,7 @@ Expo SDK 54, React Native 0.81, React 19.1, strict TypeScript and Expo Router. S
 ```text
 app/
   _layout.tsx              Root stack, theme and reminder reconciliation
-  (tabs)/                  Today, History, Skills and Settings
+  (tabs)/                  Today, History, Skills, Time, Letters and Settings
   skill.tsx                Skill details
 assets/                    Launcher and adaptive-icon artwork
 plugins/                   Release-only Android manifest configuration

@@ -3,6 +3,10 @@ import { valid } from "../domain/dates";
 import { schemaVersion } from "../db/migrations";
 import type { Repository } from "../db/repository";
 export const columns = {
+  activities: "id name",
+  intervals: "id activity_id name started stopped",
+  letters: "id body date hidden created",
+  photos: "id letter_id jpeg",
   habits: "id name icon color created archived position updated",
   periods: "id habit_id start end mask",
   logs: "id habit_id date done updated",
@@ -31,12 +35,24 @@ export function validate(raw: unknown): Backup {
   if (
     b.application !== "Momentum" ||
     b.formatVersion !== 1 ||
-    b.schemaVersion !== schemaVersion ||
+    ![1, schemaVersion].includes(b.schemaVersion) ||
     !b.data ||
     typeof b.createdAt !== "string" ||
     !Number.isFinite(Date.parse(b.createdAt))
   )
     return fail("Unsupported format, version or timestamp.");
+  if (b.schemaVersion === 1)
+    return validate({
+      ...b,
+      schemaVersion,
+      data: {
+        activities: [],
+        intervals: [],
+        letters: [],
+        photos: [],
+        ...Object.fromEntries(Object.entries(b.data)),
+      },
+    });
   const ids = new Map<Table, Set<unknown>>();
   for (const t of tables) {
     const rows = b.data[t];
@@ -54,6 +70,7 @@ export function validate(raw: unknown): Backup {
       const row = obj as unknown as Record<string, unknown>;
       for (const k of keys) {
         const v = row[k];
+        if (k === "stopped" && v === null) continue;
         if (
           ["start", "end", "date", "archived"].includes(k) ||
           (k === "created" && ["habits", "skills"].includes(t))
@@ -68,6 +85,8 @@ export function validate(raw: unknown): Backup {
             "color",
             "description",
             "notes",
+            "jpeg",
+            "body",
             "kind",
             "key",
             "value",
@@ -91,18 +110,38 @@ export function validate(raw: unknown): Backup {
           ) &&
             v < 1) ||
           (k === "mask" && v > 127) ||
-          (k === "done" && v > 1)
+          (["done", "hidden"].includes(k) && v > 1)
         )
           return fail("Invalid numeric field.");
       }
       const key = row[t === "settings" ? "key" : "id"];
       if (seen.has(key)) return fail("Duplicate " + t + " identifier.");
       seen.add(key);
+      if ("activity_id" in row && !ids.get("activities")?.has(row.activity_id))
+        return fail("Missing activity.");
+      if ("letter_id" in row && !ids.get("letters")?.has(row.letter_id))
+        return fail("Missing letter.");
       if ("habit_id" in row && !ids.get("habits")?.has(row.habit_id))
         return fail("Missing parent habit.");
       if ("skill_id" in row && !ids.get("skills")?.has(row.skill_id))
         return fail("Missing parent skill.");
     }
+  }
+  const running = new Set<number>();
+  for (const interval of b.data.intervals) {
+    if (interval.stopped === null) {
+      if (running.has(interval.activity_id))
+        return fail("Duplicate running activity.");
+      running.add(interval.activity_id);
+    } else if (interval.stopped < interval.started)
+      return fail("Invalid timer duration.");
+  }
+  const photoCounts = new Map<number, number>();
+  for (const photo of b.data.photos) {
+    const count = (photoCounts.get(photo.letter_id) ?? 0) + 1;
+    if (count > 3 || !photo.jpeg || /[^A-Za-z0-9+/=]/.test(photo.jpeg))
+      return fail("Invalid letter photo.");
+    photoCounts.set(photo.letter_id, count);
   }
   const habits = new Map(b.data.habits.map((h) => [h.id, h]));
   const last = new Map<number, string | null>();
@@ -139,6 +178,9 @@ export function validate(raw: unknown): Backup {
   }
   for (const s of b.data.settings) {
     if (
+      (s.key === "letterPassword" &&
+        s.value !== "" &&
+        !/^\$2b\$10\$[./A-Za-z0-9]{53}$/.test(s.value)) ||
       (s.key === "lastBackup" && !Number.isFinite(Date.parse(s.value))) ||
       (s.key === "theme" && !["system", "light", "dark"].includes(s.value)) ||
       (s.key === "reminder" && !["on", "off"].includes(s.value)) ||

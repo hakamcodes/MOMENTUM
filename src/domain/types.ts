@@ -60,6 +60,22 @@ export interface Setting {
   value: string;
 }
 export interface Data {
+  activities: { id: number; name: string }[];
+  intervals: {
+    id: number;
+    activity_id: number;
+    name: string;
+    started: number;
+    stopped: number | null;
+  }[];
+  letters: {
+    id: number;
+    body: string;
+    date: string;
+    hidden: number;
+    created: number;
+  }[];
+  photos: { id: number; letter_id: number; jpeg: string }[];
   habits: Habit[];
   periods: Period[];
   logs: Log[];
@@ -78,5 +94,9 @@ export const tables = [
   "milestones",
   "deadlines",
   "settings",
+  "activities",
+  "intervals",
+  "letters",
+  "photos",
 ] as const;
 export type Table = (typeof tables)[number];

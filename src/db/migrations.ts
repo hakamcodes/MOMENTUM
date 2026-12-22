@@ -7,7 +7,7 @@ export interface Store {
   getAllSync<T>(sql: string, ...args: (string | number | null)[]): T[];
   withTransactionSync(fn: () => void): void;
 }
-export const schemaVersion = 1;
+export const schemaVersion = 2;
 const pk = "INTEGER PRIMARY KEY AUTOINCREMENT",
   name = "TEXT NOT NULL CHECK(length(trim(name))>0)",
   bit = "INTEGER NOT NULL CHECK(done IN (0,1))",
@@ -26,6 +26,11 @@ CREATE TABLE milestones(id ${pk},skill_id ${skill},name ${name},done ${bit},posi
 CREATE INDEX milestones_by_skill ON milestones(skill_id,position);
 CREATE TABLE deadlines(id ${pk},title TEXT NOT NULL CHECK(length(trim(title))>0),kind TEXT NOT NULL CHECK(kind IN ('days','date','time')),target INTEGER NOT NULL,created INTEGER NOT NULL,done ${bit});
 CREATE TABLE settings(key TEXT PRIMARY KEY NOT NULL,value TEXT NOT NULL);`,
+  `CREATE TABLE activities(id ${pk},name ${name});
+CREATE TABLE intervals(id ${pk},activity_id INTEGER NOT NULL REFERENCES activities(id),name ${name},started INTEGER NOT NULL,stopped INTEGER CHECK(stopped>=started));
+CREATE UNIQUE INDEX running_activity ON intervals(activity_id) WHERE stopped IS NULL;
+CREATE TABLE letters(id ${pk},body TEXT NOT NULL,date TEXT NOT NULL,hidden INTEGER NOT NULL CHECK(hidden IN (0,1)),created INTEGER NOT NULL);
+CREATE TABLE photos(id ${pk},letter_id INTEGER NOT NULL REFERENCES letters(id) ON DELETE CASCADE,jpeg TEXT NOT NULL);`,
 ];
 export function migrate(db: Store) {
   db.execSync(

@@ -147,7 +147,7 @@ export default function Settings() {
           disabled={busy}
           onPress={() =>
             task(async () => {
-              const d = r.data(),
+              const d = r.habitReportData(),
                 first = d.habits.reduce(
                   (a, h) => (h.created < a ? h.created : a),
                   today,

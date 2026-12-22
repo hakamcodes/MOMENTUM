@@ -36,7 +36,7 @@ export function ReportExport({
     try {
       await new Promise((resolve) => setTimeout(resolve, 50));
       const html = reportHtml(
-        analyze(r.data(), start, end, today),
+        analyze(r.habitReportData(), start, end, today),
         new Date().toLocaleString(),
       );
       const file = await Print.printToFileAsync({
