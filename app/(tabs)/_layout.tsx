@@ -5,6 +5,8 @@ const screens = [
   ["index", "Today", "sun"],
   ["history", "History", "calendar"],
   ["skills", "Skills", "layers"],
+  ["time", "Time", "clock"],
+  ["letters", "Letters", "mail"],
   ["settings", "Settings", "sliders"],
 ] as const;
 export default function Layout() {

@@ -179,6 +179,9 @@ export default function Today() {
           close={() => setEdit(undefined)}
         />
       )}
+      <T size={13} muted style={{ textAlign: "center" }}>
+        Built with love by Hakam
+      </T>
     </Screen>
   );
 }

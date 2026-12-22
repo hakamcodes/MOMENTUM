@@ -272,12 +272,14 @@ export function Field({
   title,
   value,
   set,
+  secure = false,
   numeric = false,
   multi = false,
 }: {
   title: string;
   value: string;
   set: (v: string) => void;
+  secure?: boolean;
   numeric?: boolean;
   multi?: boolean;
 }) {
@@ -289,6 +291,7 @@ export function Field({
       </T>
       <TextInput
         accessibilityLabel={title}
+        secureTextEntry={secure}
         multiline={multi}
         keyboardType={numeric ? "decimal-pad" : "default"}
         maxLength={multi ? 2000 : 180}
@@ -351,11 +354,13 @@ export function DateField({
   title,
   value,
   set,
+  min,
   max,
 }: {
   title: string;
   value: string;
   set: (v: string) => void;
+  min?: string;
   max?: string;
 }) {
   return (
@@ -365,6 +370,7 @@ export function DateField({
         DateTimePickerAndroid.open({
           mode: "date",
           value: parse(value),
+          minimumDate: min ? parse(min) : undefined,
           maximumDate: max ? parse(max) : undefined,
           onChange: (e, d) => {
             if (e.type === "set" && d) set(local(d));

@@ -41,6 +41,13 @@ export class Repository {
       });
     return this.cache[table] as Data[K];
   }
+  habitReportData() {
+    return {
+      habits: this.read("habits"),
+      periods: this.read("periods"),
+      logs: this.read("logs"),
+    };
+  }
   data(): Data {
     return Object.fromEntries(
       tables.map((t) => [t, this.read(t)]),
